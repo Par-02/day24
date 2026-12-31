@@ -35,7 +35,12 @@ The dashboard needs the API's Compose service address, `http://api:8000`, rather
 .github/workflows/ci.yml — added a Docker image build job that waits for the test job.
 
 ### Checker output
-Not run: terminal commands were explicitly prohibited.
+Captured locally before the night merge (Challenge B state):
+
+```text
+CI check: clean
+Quality gate in CI: not yet (W7 no job runs python -m scripts.quality_gate)
+```
 
 ### Check questions
 #### Q1. Day 11's tests.yml is still in .github/workflows. On GitHub, how many times would the tests run per push? Why do we keep it?
@@ -51,3 +56,26 @@ Without `needs: test`, GitHub would start `build` alongside `test` rather than w
 - pytest tests/test_day24_ci.py: (not run by agent)
 - git push and the Actions tab result: (not run by agent)
 - Q3 observed result: (fill in after the experiment)
+
+## Challenge 1: the night merge
+
+Full answers: [results/incident.md](results/incident.md). All 5 faults are fixed (SQL guard, `.dockerignore`, API host, dashboard URL, CI `needs`), and our own check is `tests/test_day24_own.py`.
+
+```text
+Night-merge faults fixed: 5 of 5
+4 passed, 6 deselected
+```
+
+## Challenge 2: quality gate
+
+Full answers and both gate tables: [results/gates.md](results/gates.md). Code: `gates/quality.py`, `config/gates.json`, and the gate steps in `ci.yml`.
+
+```text
+6 passed, 4 deselected
+CI check: clean
+Quality gate in CI: yes
+Current prompts:  Quality gate: GREEN with 1 warning(s)
+Old SQL prompt:   Quality gate: RED: 2 gate(s) failed
+```
+
+Full local test run: `472 passed`, coverage 90.16%. Not run: git commit or push, the GitHub Actions run, `docker compose up` and `app.smoke` (Docker is not installed here).

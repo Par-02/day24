@@ -21,17 +21,24 @@ def load_rules(path: Path = RULES_PATH) -> dict:
 
 def check(name: str, value, rule: dict) -> dict:
     """One gate. Compare one measured value with its rule."""
-    # CH2A: your code goes here
-    raise NotImplementedError("CH2A")
+    if "min" in rule:
+        limit, ok = f">= {rule['min']}", value is not None and value >= rule["min"]
+    else:
+        limit, ok = f"<= {rule['max']}", value is not None and value <= rule["max"]
+    return {"gate": name, "value": value, "limit": limit, "level": rule.get("level", "fail"), "ok": ok}
 
 
 def run_gates(measures: dict, rules: dict) -> list[dict]:
     """Every gate in rules, in the order of rules."""
-    # CH2B: your code goes here
-    raise NotImplementedError("CH2B")
+    # a measure that is missing fails its gate, so a broken measurement cannot pass
+    return [check(name, measures.get(name), rule) for name, rule in rules.items()]
 
 
 def verdict(results: list[dict]) -> tuple[str, int]:
     """The build's answer, and the exit code CI reads."""
-    # CH2C: your code goes here
-    raise NotImplementedError("CH2C")
+    broken = [r for r in results if not r["ok"]]
+    # only "warn" is harmless, so a misspelt level still blocks
+    failed = sum(r["level"] != "warn" for r in broken)
+    if failed:
+        return f"RED: {failed} gate(s) failed", 1
+    return (f"GREEN with {len(broken)} warning(s)" if broken else "GREEN"), 0

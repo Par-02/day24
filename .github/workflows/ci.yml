@@ -22,10 +22,16 @@ jobs:
         run: python -m scripts.check_locked
       - name: Tests with coverage gate
         run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70
+      - name: Build the store and the database for the quality gate
+        run: |
+          python -m scripts.build_store
+          python -m scripts.build_sql_db
+      - name: Quality gate
+        run: python -m scripts.quality_gate
  
   build:
-    runs-on: ubuntu-latest
     needs: test
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build Docker image
