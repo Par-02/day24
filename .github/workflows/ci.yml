@@ -3,17 +3,17 @@
 # Day 11's tests.yml stays as it is (its own client tests check it). This file is the full pipeline:
 # test, then build the image, then (Challenge 2) the quality gate.
 name: ci
-
+ 
 on:
   push:
   pull_request:
-
+ 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install exact versions from the lock file (about 30 seconds)
@@ -22,11 +22,13 @@ jobs:
         run: python -m scripts.check_locked
       - name: Tests with coverage gate
         run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=70
-
+      - name: Quality gate
+        run: python -m scripts.quality_gate
+ 
   build:
-    needs: test
     runs-on: ubuntu-latest
+    needs: test
     steps:
-      - uses: actions/checkout@v5
-      - name: Build the Docker image
+      - uses: actions/checkout@v4
+      - name: Build Docker image
         run: docker build -t rossmann-assistant:ci .
