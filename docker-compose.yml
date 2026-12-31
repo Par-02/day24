@@ -2,5 +2,25 @@
 #   docker compose up --build
 # Then: API http://127.0.0.1:8000/docs   dashboard http://127.0.0.1:8501
 services:
-# A4: your lines go here
-# A5: your lines go here
+  api:
+    build: .
+    image: rossmann-assistant:day24
+    env_file: .env
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  dashboard:
+    image: rossmann-assistant:day24
+    command: ["streamlit", "run", "app/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      STORE_API_URL: http://api:8000
